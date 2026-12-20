@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="antinuke bảo vệ máy chủ discord với hệ thống phát hiện hành động trái phép, ghi log và khôi phục cấu trúc server.">
+<title>Minh Quan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--panel:#0b0b0b;--line:#242424;--line2:#333;--text:#f4f4f4;--muted:#8d8d8d;--dim:#5a5a5a;--sans:'Manrope',system-ui,sans-serif;--serif:'Fraunces',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace;--word:'Unbounded','Manrope',sans-serif;--hh:76px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.7 var(--sans);overflow-x:hidden}
+body.lock{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+code{font-family:var(--mono);font-size:.92em}
+
+
+.topbar{background:#0a0a0a;border-bottom:1px solid #1a1a1a;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a}
+.topbar .wrap{height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar b{font-weight:500;color:#fff}
+.topbar .r{display:flex;align-items:center;gap:16px}
+.topbar a,.topbar button{background:none;border:0;cursor:pointer;color:#bdbdbd;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:0}
+.topbar a:hover,.topbar button:hover{color:#fff}
+.topbar .h{text-transform:none;letter-spacing:.04em}
+.topbar .sep{width:1px;height:12px;background:#2a2a2a}
+@media(max-width:380px){.topbar{font-size:10px;letter-spacing:.08em}}
+
+/* header */
+header{position:sticky;top:0;z-index:60;height:var(--hh);background:#050505f2;backdrop-filter:blur(14px);border-bottom:1px solid #1a1a1a}
+.head{height:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center}
+.wordmark{font:800 22px/1 var(--word);letter-spacing:0;color:#fff;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-left:-4px;padding:0 20px;height:46px;border-radius:999px;background:#fff;color:#050505;font-weight:700;font-size:15px;line-height:1.1;text-align:center;transition:.2s}
+.pill:hover{background:#d9d9d9}
+.menuBtn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:999px;border:1px solid #2e2e2e;background:#0d0d0d;font:500 13px var(--mono);letter-spacing:.1em;cursor:pointer;transition:.2s}
+.menuBtn:hover{border-color:#666}
+.menuBtn svg{width:18px;height:18px}
+.menuBtn .x{display:none}.menuBtn[aria-expanded=true] .x{display:block}.menuBtn[aria-expanded=true] .bars{display:none}
+.deskNav{display:none;gap:30px;font:500 12px var(--mono);letter-spacing:.12em;color:#9a9a9a;text-transform:uppercase}.deskNav a:hover{color:#fff}
+.headR{display:flex;align-items:center;gap:26px}
+
+/* overlay menu */
+#overlay{position:fixed;inset:var(--hh) 0 0 0;z-index:55;background:#050505;padding:34px 0 40px;overflow:auto;opacity:0;visibility:hidden;transform:translateY(-8px);transition:.35s}
+#overlay.open{opacity:1;visibility:visible;transform:none}
+#overlay .big{display:grid;gap:4px;margin-bottom:38px}
+#overlay .big a{font:500 clamp(34px,8vw,56px)/1.25 var(--serif);letter-spacing:-.02em;color:#ddd;border-bottom:1px solid #161616;padding:10px 0;display:flex;justify-content:space-between;align-items:baseline}
+#overlay .big a small{font:11px var(--mono);color:#666;letter-spacing:.14em}
+#overlay .big a:hover{color:#fff;padding-left:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px 22px}
+.cols h4{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-bottom:16px}
+.cols a,.cols span{display:block;color:#9a9a9a;font-size:15px;line-height:1.5;margin-bottom:12px}.cols a:hover{color:#fff}
+
+/* hero */
+.hero{position:relative;min-height:calc(100svh - var(--hh));display:flex;flex-direction:column;justify-content:space-between;padding:0 0 46px;overflow:hidden;border-bottom:1px solid #161616}
+#topo{position:absolute;inset:0;width:100%;height:100%;opacity:.75;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 55%,transparent 98%);mask-image:linear-gradient(180deg,#000 0,#000 55%,transparent 98%)}
+.hero .wrap{position:relative;z-index:2}
+.heroTop{border-top:1px solid #1b1b1b;margin-top:42px;padding-top:0}
+.eyebrow{font:400 13px/2 var(--mono);letter-spacing:.2em;color:#8a8a8a;text-transform:uppercase}
+.eyebrow b{font-weight:400;color:#555;margin:0 .5em}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.025em;line-height:1.1}
+h1{font-size:clamp(46px,11.2vw,112px);margin:clamp(70px,16vh,150px) 0 clamp(60px,12vh,110px);max-width:1000px}
+h1 .g{background:linear-gradient(180deg,#d8d8d8,#6c6c6c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;display:inline-block}
+.lead{max-width:560px;color:#c3c3c3;font-size:18px;line-height:1.75}
+.sub{max-width:560px;color:#686868;font-size:14px;line-height:1.7;margin-top:18px}
+.ctaLink{display:inline-flex;align-items:center;gap:14px;margin-top:34px;padding-bottom:6px;border-bottom:1px solid #fff;font-weight:600;font-size:15px}
+.ctaLink span{transition:transform .25s}.ctaLink:hover span{transform:translateX(6px)}
+
+
+.ctaBig{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;max-width:420px;margin-top:38px;height:70px;padding:0 10px 0 32px;border-radius:999px;background:#fff;color:#050505;font:800 18px var(--sans);letter-spacing:-.01em;overflow:hidden;box-shadow:0 0 0 1px #fff,0 0 0 8px #ffffff14,0 18px 60px #ffffff33;transition:transform .25s,box-shadow .25s;animation:ctaPulse 2.6s infinite}
+.ctaBig:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 0 0 1px #fff,0 0 0 10px #ffffff22,0 24px 80px #ffffff55}
+.ctaBig:active{transform:scale(.98)}
+.ctaBig:before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#00000018,transparent);transform:skewX(-20deg);animation:ctaShine 3.2s infinite}
+.ctaBig .arr{position:relative;z-index:1;width:50px;height:50px;border-radius:50%;background:#050505;color:#fff;display:grid;place-items:center;transition:transform .3s}
+.ctaBig .arr svg{width:22px;height:22px}
+.ctaBig:hover .arr{transform:rotate(45deg)}
+.ctaNote{margin-top:16px;font:400 11px var(--mono);letter-spacing:.14em;color:#6f6f6f;text-transform:uppercase}
+@keyframes ctaShine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes ctaPulse{0%,100%{box-shadow:0 0 0 1px #fff,0 0 0 8px #ffffff14,0 18px 60px #ffffff33}50%{box-shadow:0 0 0 1px #fff,0 0 0 14px #ffffff08,0 18px 70px #ffffff44}}
+@media(prefers-reduced-motion:reduce){.ctaBig,.ctaBig:before{animation:none}}
+
+/* marquee */
+.marq{overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;width:max-content;animation:slide var(--d,32s) linear infinite}
+.marq.rev .track{animation-direction:reverse}
+.marq:hover .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.statsBand{padding:46px 0 52px;border-bottom:1px solid #161616;background:#070707}
+.statsBand p{text-align:center;color:#d4d4d4;font-weight:500;font-size:16px;max-width:360px;margin:0 auto 34px;line-height:1.6}
+.statItem{flex:0 0 auto;padding:0 clamp(28px,6vw,64px);text-align:center}
+.statItem b{display:block;font:800 clamp(28px,5vw,40px)/1.1 var(--sans);letter-spacing:-.02em}
+.statItem span{display:block;margin-top:6px;color:#8a8a8a;font-size:12px}
+
+/* bots-like chips */
+.deploy{padding:84px 0 70px;border-bottom:1px solid #161616;background:#080808}
+.center{text-align:center}
+.center h2{font-size:clamp(30px,5.2vw,50px);max-width:560px;margin:0 auto 18px}
+.center>p{color:#8a8a8a;font-size:14px;max-width:420px;margin:0 auto}
+.chipRows{margin-top:46px;display:grid;gap:14px}
+.chip{flex:0 0 auto;margin-right:14px;display:flex;align-items:center;gap:14px;min-width:230px;padding:14px 22px 14px 14px;border:1px solid #232323;border-radius:18px;background:linear-gradient(145deg,#111,#0a0a0a)}
+.chip i{font:500 12px var(--mono);font-style:normal;width:46px;height:46px;border-radius:12px;border:1px solid #2b2b2b;display:grid;place-items:center;color:#aaa;background:#050505}
+.chip strong{display:block;font:600 17px/1.2 var(--serif);color:#f2f2f2}
+.chip small{display:flex;align-items:center;gap:7px;margin-top:5px;font:400 11px var(--mono);color:#777}
+.chip small:before{content:"";width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade8099}
+
+/* community */
+.server-showcase{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 24px;margin:40px auto 0;padding:20px 24px;border:1px solid #232323;background:#090909;border-radius:18px}
+.server-identity{display:flex;align-items:center;gap:13px}.server-mark{width:52px;height:52px;border:1px solid #444;border-radius:50%;overflow:hidden;flex:none}.server-mark img{width:100%;height:100%;object-fit:cover;display:block}.server-identity strong{display:block;font-size:13px;letter-spacing:1.1px}.server-identity small,.server-metric small{display:block;color:#777;font:9px var(--mono);letter-spacing:1.6px;margin-top:4px}.server-metrics{display:flex;align-items:center;gap:34px}.server-metric b{display:flex;align-items:center;gap:8px;font:600 22px var(--sans)}.server-metric small{text-align:center}.online-dot,.status-pulse{width:7px;height:7px;display:inline-block;border-radius:50%;background:#eee;animation:onlinePulse 1.8s infinite}.server-status{color:#777;font:9px var(--mono);letter-spacing:1.2px;display:flex;align-items:center;gap:8px}.status-pulse{width:6px;height:6px;animation:none}
+.vx{max-width:520px;margin:56px auto 0;text-align:center;padding:38px 24px 28px;border:1px solid #242424;border-radius:28px;background:radial-gradient(ellipse at 50% 0,#ffffff12,transparent 70%),#090909}
+.vxk{font:400 12px var(--mono);letter-spacing:.22em;color:#8a8a8a}
+.vx h3{font-size:clamp(30px,7vw,40px);margin:14px 0 12px}
+.vx p{color:#8d8d8d;font-size:14px;max-width:340px;margin:0 auto}
+.vxb{display:grid;gap:12px;margin-top:28px}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.vxP,.vxG{position:relative;display:flex;align-items:center;gap:14px;height:66px;padding:0 10px 0 12px;border-radius:999px;overflow:hidden;isolation:isolate;transition:transform .3s,background .3s,color .3s,box-shadow .3s}
+.vxP{background:#fff;color:#050505;animation:vxRing 2.6s ease-out infinite}
+.vxP:before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#0000001f,transparent);transform:skewX(-20deg);animation:vxShine 3.2s ease-in-out infinite;z-index:-1}
+.vxP:hover{transform:translateY(-3px) scale(1.02);background:#f2f2f2}.vxP:active,.vxG:active{transform:scale(.98)}
+.vxi{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.vxi svg{width:22px;height:22px}
+.vxP .vxi{background:#050505;color:#fff;animation:vxBob 2.4s ease-in-out infinite}
+.vxt{flex:1;text-align:left;font:800 17px/1.1 var(--sans);letter-spacing:-.01em;white-space:nowrap}
+.vxt small{display:block;margin-top:5px;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.vxa{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:transform .4s}
+.vxa svg{width:20px;height:20px;animation:vxNudge 1.8s ease-in-out infinite}
+.vxP .vxa{background:#050505;color:#fff}
+.vxP:hover .vxa,.vxG:hover .vxa{transform:rotate(45deg)}
+.vxG{background:#0a0a0a;color:#f4f4f4;box-shadow:inset 0 0 0 1px #2a2a2a}
+.vxG:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang),#ffffff12 0deg,#ffffff12 240deg,#ffffffcc 320deg,#fff 350deg,#ffffff12 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:vxAng 3.4s linear infinite;z-index:1;pointer-events:none}
+.vxG .vxi{border:1.5px solid #4a4a4a;color:#fff;animation:vxBob 2.6s ease-in-out infinite .5s}
+.vxG .vxa{border:1.5px solid #4a4a4a;color:#fff}
+.vxG:hover{background:#fff;color:#050505;transform:translateY(-3px) scale(1.02)}
+.vxG:hover .vxi,.vxG:hover .vxa{border-color:#050505;color:#050505}
+@keyframes vxAng{to{--ang:360deg}}
+@keyframes vxShine{0%,50%{left:-60%}100%{left:140%}}
+@keyframes vxBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-7deg)}}
+@keyframes vxNudge{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-2px)}}
+@keyframes vxRing{0%{box-shadow:0 0 0 0 #ffffff55}70%{box-shadow:0 0 0 14px #ffffff00}100%{box-shadow:0 0 0 0 #ffffff00}}
+@media(prefers-reduced-motion:reduce){.vxP,.vxP:before,.vxG:before,.vxi,.vxa svg{animation:none}}
+@media(min-width:560px){.vxb{grid-template-columns:1fr 1fr}}
+@keyframes onlinePulse{0%{box-shadow:0 0 0 0 #ffffff66}70%{box-shadow:0 0 0 8px #fff0}100%{box-shadow:0 0 0 0 #fff0}}
+
+/* what is */
+.what{padding:92px 0 40px}
+.kick{display:flex;align-items:center;gap:12px;font:400 13px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#bdbdbd}
+.kick .wordmark{font-size:16px}
+.what h2{font-size:clamp(34px,7vw,64px);margin:26px 0 26px;max-width:820px}
+.words{font-size:clamp(17px,2.6vw,22px);line-height:1.75;max-width:760px;color:#fff}
+.words .w{opacity:.14;transition:opacity .25s}.words .w.on{opacity:1}
+.pin{position:relative;padding:30px 0 70px}
+.pinIn{padding:10px 0}
+.pinIn .row{display:grid;gap:12px;max-width:620px}
+.pitem{cursor:pointer;position:relative;overflow:hidden;display:flex;gap:18px;padding:18px 20px;border:1px solid transparent;border-radius:18px;opacity:.28;transition:.45s;background:transparent}
+.pitem .n{font:500 17px var(--mono);color:#aaa;padding-top:2px}
+.pitem h3{font:600 18px/1.3 var(--sans);letter-spacing:-.01em;margin-bottom:6px}
+.pitem p{font-size:13px;color:#a2a2a2;line-height:1.65;max-height:0;overflow:hidden;transition:max-height .45s}
+.pitem.on{opacity:1;border-color:#3a3a3a;background:#0e0e0e;box-shadow:0 0 0 1px #0000,0 18px 50px #000}
+.pitem.on p{max-height:160px}
+.pinHead{margin-bottom:26px;font:400 13px var(--mono);letter-spacing:.2em;color:#888;text-transform:uppercase}
+
+/* timeline */
+.feat{padding:90px 0 60px;border-top:1px solid #161616}
+.feat .center h2 .dim{display:block;color:#6b6b6b;font-weight:400}
+.tlIntro{margin:84px auto 10px;max-width:760px}
+.tlIntro .lab{font:400 13px var(--mono);letter-spacing:.16em;color:#9a9a9a;text-transform:uppercase}
+.tlIntro h3{font-size:clamp(28px,5vw,42px);margin-top:12px;padding-bottom:26px;border-bottom:1px solid #1d1d1d}
+.tl{position:relative;max-width:760px;margin:0 auto;padding:30px 0 30px 38px}
+.tlLine{position:absolute;left:8px;top:0;bottom:0;width:1px;background:#222}
+.tlFill{position:absolute;left:-.5px;top:0;width:2px;height:0;background:linear-gradient(180deg,#444,#fff);border-radius:2px}
+.tlDot{position:absolute;left:-6px;top:0;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ffffff22,0 0 26px 6px #fff8;transform:translateY(-50%)}
+.tli{padding:58px 0 62px;border-bottom:1px solid #151515;transition:opacity .25s,filter .25s;will-change:opacity,filter}
+.tli:last-child{border:0}
+.tli .num{font:400 14px var(--mono);color:#cfcfcf;letter-spacing:.1em}
+.tli h3{font-size:clamp(28px,5vw,38px);margin:16px 0 10px}
+.tli .tag{font:400 11px var(--mono);letter-spacing:.2em;color:#777;text-transform:uppercase}
+.tli p{margin-top:24px;color:#e6e6e6;font-size:18px;line-height:1.7;max-width:600px}
+.tli ul{list-style:none;margin-top:24px;display:grid;gap:14px;max-width:600px}
+.tli li{display:flex;gap:14px;color:#9a9a9a;font-size:14.5px;line-height:1.6}
+.tli li:before{content:"→";color:#777;font-size:13px;flex:0 0 auto}
+
+/* plan card */
+.plan{padding:30px 0 90px}
+.card{max-width:520px;margin:0 auto;border:2px solid #cfcfcf;border-radius:30px;padding:30px 26px 28px;background:linear-gradient(160deg,#0d111a,#07080c);box-shadow:0 0 0 6px #0a0a0a,0 30px 80px #000}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:#fff;color:#050505;font:500 11px var(--mono);letter-spacing:.16em}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#050505}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:30px 0 16px}
+.card h3{font-size:34px;line-height:1.1}
+.card .top small{font:400 11px var(--mono);letter-spacing:.2em;color:#6d6d6d;text-align:right;text-transform:uppercase;max-width:110px;line-height:1.7;padding-top:6px}
+.card>p{color:#a9a9a9;font-size:14px}
+.card .incl{margin:30px 0 16px;font:400 12px var(--mono);letter-spacing:.2em;color:#8a8a8a}
+.card ul{list-style:none;display:grid;gap:14px}
+.card li{display:flex;gap:12px;color:#d0d0d0;font-size:14px;line-height:1.55}.card li:before{content:"–";color:#777}
+.btnW{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:34px;height:52px;border-radius:14px;background:#fff;color:#050505;font-weight:700;font-size:14.5px;transition:.2s}
+.btnW:hover{background:#d8d8d8}
+
+/* commands / faq / cta */
+.sec{padding:80px 0;border-top:1px solid #161616}
+.sec .center{margin-bottom:38px}
+.kickc{font:400 12px var(--mono);letter-spacing:.2em;color:#8a8a8a;text-transform:uppercase;margin-bottom:14px}
+.commandBox{max-width:820px;margin:auto;border:1px solid #242424;background:#090909;border-radius:22px;padding:26px}
+.commandBox h3{font:600 22px var(--serif);margin-bottom:6px}.commandBox>p{color:#8a8a8a;font-size:13px;margin-bottom:16px}
+.cmd{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;background:#050505;border:1px solid #232323;border-radius:12px;margin-top:9px;font:13px var(--mono);color:#ddd}
+.cmd button{border:1px solid #333;background:#161616;color:#eee;padding:7px 12px;border-radius:8px;cursor:pointer;font:500 10px var(--mono);letter-spacing:.1em}.cmd button:hover{background:#222}
+.faq{max-width:820px;margin:auto}
+details{border:1px solid #232323;background:#090909;border-radius:16px;padding:0 20px;margin-bottom:10px}
+summary{cursor:pointer;list-style:none;padding:18px 0;font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:14px}summary::-webkit-details-marker{display:none}summary:after{content:"+";color:#ddd;font-size:22px;line-height:1}details[open] summary:after{content:"−"}
+details p{padding:0 0 18px;color:#999;font-size:14px}
+.cta{border:1px solid #2c2c2c;border-radius:28px;padding:54px 26px;text-align:center;background:radial-gradient(ellipse at 50% 0,#ffffff14,transparent 65%),#090909}
+.cta h2{font-size:clamp(30px,5vw,48px);margin:10px 0 14px}.cta p{color:#999;margin-bottom:26px;font-size:15px}
+.btnPill{display:inline-flex;align-items:center;gap:10px;padding:0 28px;height:52px;border-radius:999px;background:#fff;color:#050505;font-weight:700;font-size:15px}.btnPill:hover{background:#d8d8d8}
+
+/* footer */
+footer{border-top:1px solid #161616;padding:56px 0 40px;background:#050505}
+footer .cols{grid-template-columns:repeat(2,1fr)}
+.fb{margin-top:56px;text-align:center;color:#8a8a8a;font-size:14px}
+.fb p+p{margin-top:56px;text-align:left;color:#7a7a7a;font-size:14px;max-width:340px}
+
+
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.reveal.show{opacity:1;transform:none}
+
+@media(min-width:900px){
+  .deskNav{display:flex}
+  .cols{grid-template-columns:repeat(3,1fr)}
+  footer .cols{grid-template-columns:repeat(3,1fr)}
+  .heroTop{margin-top:60px}
+  .wordmark{font-size:26px}
+}
+@media(max-width:560px){
+  .server-showcase{flex-wrap:wrap;padding:17px 15px;gap:14px}.server-identity{flex:1 1 100%}.server-metrics{gap:28px}.server-status{margin-left:auto}
+  .pill{padding:0 16px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <a class="brand" href="#top" aria-label="Minh Quân AntiNuke"><span class="wordmark">Minh Quan</span></a>
+  <div class="headR">
+    <nav class="deskNav"><a href="#tong-quan">Tổng quan</a><a href="#tinh-nang">Tính năng</a><a href="#cai-dat">Cài đặt</a><a href="#hoi-dap">Hỏi đáp</a></nav>
+    <button class="menuBtn" id="menu" aria-expanded="false" aria-controls="overlay">MENU
+      <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+</div></header>
+
+<div id="overlay" aria-hidden="true"><div class="wrap">
+  <div class="big">
+    <a href="#tong-quan">Tổng quan <small>01</small></a>
+    <a href="#tinh-nang">Tính năng <small>02</small></a>
+    <a href="#cai-dat">Cài đặt <small>03</small></a>
+    <a href="#hoi-dap">Hỏi đáp <small>04</small></a>
+  </div>
+  <div class="cols">
+    <div><h4>Bot</h4><a href="https://discord.com/oauth2/authorize?client_id=1579773070334369835&permissions=8&integration_type=0&scope=bot" target="_blank" rel="noopener">Thêm bot vào Discord</a><a href="#tinh-nang">Các nhóm tính năng</a></div>
+    <div><h4>Hướng dẫn</h4><a href="#cai-dat">Lệnh cơ bản</a><a href="#hoi-dap">Câu hỏi thường gặp</a></div>
+    <div><h4>Liên hệ</h4><span>Dev: Minh Quân</span><span>Discord: 90zu</span><a href="https://www.facebook.com/share/1GpZZRKDUj/" target="_blank" rel="noopener">Facebook ↗</a></div>
+  </div>
+</div></div>
+
+<main id="top">
+
+<section class="hero" id="tong-quan">
+  <canvas id="topo" aria-hidden="true"></canvas>
+  <div class="wrap heroTop"></div>
+  <div class="wrap">
+    <h1>Bảo vệ server<br>từng giây phút.<br><span class="g">Ngăn chặn phá hoại từ gốc.</span></h1>
+    <p class="lead">Minh Quân AntiNuke giám sát các thay đổi quan trọng trên Discord, phát hiện hành động trái phép, ghi lại sự kiện và hỗ trợ khôi phục cấu trúc máy chủ.</p>
+    <p class="sub">Whitelist linh hoạt, audit log và khôi phục cấu trúc — một lớp bảo vệ cho toàn bộ server của bạn.</p>
+    <a class="ctaBig" href="https://discord.com/oauth2/authorize?client_id=1579773070334369835&permissions=8&integration_type=0&scope=bot" target="_blank" rel="noopener"><span class="lbl">Thêm vào Discord</span><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a><p class="ctaNote">Chọn server · Cấp quyền · Bật bảo vệ</p>
+  </div>
+</section>
+
+<div class="statsBand">
+  <div class="wrap"><p>Bot Discord chuyên bảo mật · Sẵn sàng bảo vệ cộng đồng của bạn.</p></div>
+  <div class="marq" style="--d:26s"><div class="track" data-dup>
+    <div class="statItem"><b><span class="count-up" data-count="15">15</span>+</b><span>Nhóm tính năng</span></div>
+    <div class="statItem"><b>24/7</b><span>Giám sát khi bot online</span></div>
+    <div class="statItem"><b>Auto</b><span>Ghi nhận sự kiện</span></div>
+    <div class="statItem"><b>Restore</b><span>Hỗ trợ khôi phục</span></div>
+    <div class="statItem"><b>Log</b><span>Nhật ký chi tiết</span></div>
+    <div class="statItem"><b>Whitelist</b><span>Người tin cậy</span></div>
+  </div></div>
+</div>
+
+<section class="deploy">
+  <div class="wrap center reveal"><h2>Các Lớp Bảo Vệ Đang Được Vận Hành</h2><p>Được tối ưu chuẩn xác, hỗ trợ ghi log, whitelist và khôi phục cấu trúc server ngay trên Discord.</p></div>
+  <div class="chipRows">
+    <div class="marq" style="--d:48s"><div class="track" data-dup><div class="chip"><i>01</i><div><strong>Anti Ban</strong><small>Hoạt động</small></div></div><div class="chip"><i>02</i><div><strong>Anti Kick &amp; Prune</strong><small>Hoạt động</small></div></div><div class="chip"><i>03</i><div><strong>Anti Channel</strong><small>Hoạt động</small></div></div><div class="chip"><i>04</i><div><strong>Anti Role</strong><small>Hoạt động</small></div></div><div class="chip"><i>05</i><div><strong>Anti Webhook</strong><small>Hoạt động</small></div></div><div class="chip"><i>06</i><div><strong>Anti Guild</strong><small>Hoạt động</small></div></div><div class="chip"><i>07</i><div><strong>Anti Emoji &amp; Sticker</strong><small>Hoạt động</small></div></div><div class="chip"><i>08</i><div><strong>Anti Bot &amp; Bot Lock</strong><small>Hoạt động</small></div></div></div></div>
+    <div class="marq rev" style="--d:56s"><div class="track" data-dup><div class="chip"><i>09</i><div><strong>Anti Mention</strong><small>Hoạt động</small></div></div><div class="chip"><i>10</i><div><strong>Anti Raid Join</strong><small>Hoạt động</small></div></div><div class="chip"><i>11</i><div><strong>Anti Dangerous Permissions</strong><small>Hoạt động</small></div></div><div class="chip"><i>12</i><div><strong>Anti Member Update</strong><small>Hoạt động</small></div></div><div class="chip"><i>13</i><div><strong>Anti Purge</strong><small>Hoạt động</small></div></div><div class="chip"><i>14</i><div><strong>Anti Tamper &amp; Strict</strong><small>Hoạt động</small></div></div><div class="chip"><i>15</i><div><strong>Backup &amp; Restore</strong><small>Hoạt động</small></div></div><div class="chip"><i>16</i><div><strong>Whitelist, Log &amp; Punishment</strong><small>Hoạt động</small></div></div></div></div>
+  </div>
+  <div class="wrap">
+    <div class="vx reveal"><div class="vxk">VELOX STORE</div><h3>Mua hàng tại Velox Store</h3><p>Vào Discord để xem sản phẩm và đặt hàng trực tiếp.</p><div class="vxb"><a class="vxP" href="https://discord.gg/veloxmarket" target="_blank" rel="noopener"><span class="vxi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg></span><span class="vxt">Mua hàng ngay<small>Velox Store</small></span><span class="vxa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a><a class="vxG" href="https://discord.gg/veloxmarket" target="_blank" rel="noopener"><span class="vxi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.74 19.74 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028 14.09 14.09 0 001.226-1.994.076.076 0 00-.041-.106 13.1 13.1 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></span><span class="vxt">Tham gia Discord<small>Cộng đồng Velox</small></span><span class="vxa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a></div></div>
+  </div>
+</section>
+
+<section class="what">
+  <div class="wrap">
+    <div class="kick reveal">WHAT IS <span class="wordmark">Minh Quan</span></div>
+    <h2 class="reveal">Kiến tạo lớp bảo vệ cho máy chủ Discord của bạn.</h2>
+    <p class="words" id="words">Minh Quân AntiNuke mang đến hệ thống giám sát hành động trái phép, ghi lại sự kiện cho quản trị viên và lưu cấu trúc server để hỗ trợ khôi phục khi xảy ra sự cố. Thiết lập danh sách tin cậy, kênh nhật ký và chế độ xử lý để bot hoạt động đúng theo cấu hình của máy chủ bạn.</p>
+  </div>
+</section>
+
+<div class="pin" id="pin"><div class="pinIn"><div class="wrap">
+  <div class="pinHead">Cách hoạt động</div>
+  <div class="row">
+    <div class="pitem on"><span class="n">01</span><div><h3>Giám sát và phát hiện</h3><p>Theo dõi ban, kick, kênh, role, webhook, bot, mention và các thay đổi nhạy cảm khác. Chủ server và người trong whitelist được bỏ qua theo thiết kế.</p></div></div>
+    <div class="pitem"><span class="n">02</span><div><h3>Ghi log và xử lý</h3><p>Ghi lại sự kiện để quản trị viên kiểm tra, rồi áp dụng hình phạt đã cấu hình như ban, kick hoặc strip role.</p></div></div>
+    <div class="pitem"><span class="n">03</span><div><h3>Lưu và khôi phục</h3><p>Lưu sơ đồ kênh, role, tên và icon server để đối chiếu và hỗ trợ khôi phục khi cần. Không phải mọi dữ liệu đều khôi phục được.</p></div></div>
+  </div>
+</div></div></div>
+
+<section class="feat" id="tinh-nang">
+  <div class="wrap">
+    <div class="center reveal"><h2>Tính Năng &amp; Cơ Chế<span class="dim">Bảo Vệ</span></h2><p>Công nghệ chống phá hoại chuyên biệt cho cộng đồng Discord. Minh bạch, chuẩn xác và vận hành bền bỉ 24/7.</p></div>
+    <div class="tlIntro reveal"><div class="lab">01 — Giới thiệu tính năng</div><h3>Hệ thống bảo vệ cốt lõi</h3></div>
+    <div class="tl" id="tl"><div class="tlLine"><div class="tlFill" id="tlFill"></div><div class="tlDot" id="tlDot"></div></div>
+      <article class="tli"><span class="num">01</span><h3>Anti Ban</h3><div class="tag">MEMBER PROTECTION</div><p>Giám sát hành động ban trái phép trên server.</p><ul><li>Phát hiện ban từ người không nằm trong whitelist</li><li>Hỗ trợ gỡ ban cho thành viên bị ban oan</li></ul></article>
+      <article class="tli"><span class="num">02</span><h3>Anti Kick &amp; Prune</h3><div class="tag">MEMBER PROTECTION</div><p>Giám sát hành động kick và prune bất thường.</p><ul><li>Ghi nhận người thực hiện</li><li>Áp dụng hình phạt đã cấu hình</li></ul></article>
+      <article class="tli"><span class="num">03</span><h3>Anti Channel</h3><div class="tag">CHANNEL SECURITY</div><p>Theo dõi mọi thay đổi trên kênh của server.</p><ul><li>Theo dõi tạo, sửa, xóa kênh và quyền kênh</li><li>Hỗ trợ dựng lại theo sơ đồ đã lưu</li></ul></article>
+      <article class="tli"><span class="num">04</span><h3>Anti Role</h3><div class="tag">ROLE SECURITY</div><p>Giám sát role được tạo, chỉnh sửa hoặc xóa.</p><ul><li>Hỗ trợ khôi phục tên, màu và quyền</li><li>Khôi phục dựa trên bản lưu</li></ul></article>
+      <article class="tli"><span class="num">05</span><h3>Anti Webhook</h3><div class="tag">INTEGRATION SECURITY</div><p>Phát hiện webhook không được phép.</p><ul><li>Dọn webhook lạ khỏi server</li><li>Ghi log sự kiện liên quan</li></ul></article>
+      <article class="tli"><span class="num">06</span><h3>Anti Guild</h3><div class="tag">SERVER SECURITY</div><p>Giám sát thay đổi tên và icon máy chủ.</p><ul><li>Hỗ trợ đưa thông tin server về bản gốc đã lưu</li></ul></article>
+      <article class="tli"><span class="num">07</span><h3>Anti Emoji &amp; Sticker</h3><div class="tag">ASSET SECURITY</div><p>Kiểm tra emoji và sticker mới được thêm.</p><ul><li>Phát hiện tài khoản không đáng tin cậy thêm tài nguyên</li></ul></article>
+      <article class="tli"><span class="num">08</span><h3>Anti Bot &amp; Bot Lock</h3><div class="tag">BOT ACCESS CONTROL</div><p>Kiểm soát bot được thêm vào server.</p><ul><li>Bot Lock giới hạn bot chưa có trong whitelist</li></ul></article>
+      <article class="tli"><span class="num">09</span><h3>Anti Mention</h3><div class="tag">MESSAGE SECURITY</div><p>Phát hiện sử dụng @everyone và @here trái phép.</p><ul><li>Hỗ trợ xóa tin nhắn</li><li>Xử lý người gửi</li></ul></article>
+      <article class="tli"><span class="num">10</span><h3>Anti Raid Join</h3><div class="tag">RAID DETECTION</div><p>Nhận diện lượng thành viên tham gia tăng đột biến.</p><ul><li>Kích hoạt cơ chế bảo vệ raid</li></ul></article>
+      <article class="tli"><span class="num">11</span><h3>Anti Dangerous Permissions</h3><div class="tag">PERMISSION GUARD</div><p>Giám sát việc cấp role có quyền nhạy cảm.</p><ul><li>Administrator, Ban, Kick hoặc Manage Roles</li></ul></article>
+      <article class="tli"><span class="num">12</span><h3>Anti Member Update</h3><div class="tag">MEMBER MONITOR</div><p>Phát hiện timeout hoặc gỡ role hàng loạt.</p><ul><li>Hỗ trợ hoàn tác các thay đổi có thể khôi phục</li></ul></article>
+      <article class="tli"><span class="num">13</span><h3>Anti Purge</h3><div class="tag">MESSAGE AUDIT</div><p>Giám sát hành động xóa tin nhắn hàng loạt trái phép.</p><ul><li>Ghi nhận người thực hiện</li></ul></article>
+      <article class="tli"><span class="num">14</span><h3>Anti Tamper &amp; Strict</h3><div class="tag">TAMPER PROTECTION</div><p>Bảo vệ role Protect của bot.</p><ul><li>Hỗ trợ gỡ role chứa quyền nguy hiểm khỏi người không được tin cậy</li></ul></article>
+      <article class="tli"><span class="num">15</span><h3>Backup &amp; Restore</h3><div class="tag">RECOVERY SYSTEM</div><p>Lưu cấu trúc server để hỗ trợ khôi phục khi xảy ra sự cố.</p><ul><li>Lưu sơ đồ kênh và role</li><li>Lưu tên và icon server</li></ul></article>
+      <article class="tli"><span class="num">16</span><h3>Whitelist, Log &amp; Punishment</h3><div class="tag">CONTROL CENTER</div><p>Quản lý người tin cậy và cách bot phản ứng.</p><ul><li>Chọn kênh log</li><li>Cấu hình hình phạt: ban, kick hoặc strip role</li></ul></article>
+
+    </div>
+  </div>
+</section>
+
+<section class="plan"><div class="wrap">
+  <div class="card reveal">
+    <span class="badge">TOÀN DIỆN / ĐẦY ĐỦ NHẤT</span>
+    <div class="top"><h3>Minh Quân<br>AntiNuke</h3><small>Giải pháp bảo vệ server</small></div>
+    <p>Hệ thống AntiNuke toàn diện — giám sát, ghi log, whitelist và khôi phục cấu trúc cho máy chủ Discord của bạn.</p>
+    <div class="incl">BAO GỒM TÍNH NĂNG:</div>
+    <ul>
+      <li>Chống ban, kick, prune và xóa tin nhắn hàng loạt trái phép</li>
+      <li>Bảo vệ toàn bộ hệ thống Channels &amp; Kênh</li>
+      <li>Bảo vệ phân quyền, Roles &amp; quyền nguy hiểm</li>
+      <li>Bảo vệ Webhook, Emoji, Sticker và thông tin server</li>
+      <li>Anti Bot, Bot Lock và chống raid join</li>
+      <li>Whitelist, kênh log và hình phạt tùy chỉnh</li>
+      <li>Sao lưu và khôi phục cấu trúc server</li>
+    </ul>
+    <a class="btnW" href="https://discord.com/oauth2/authorize?client_id=1579773070334369835&permissions=8&integration_type=0&scope=bot" target="_blank" rel="noopener">Thêm bot Anti Nuke <span>→</span></a>
+  </div>
+</div></section>
+
+<section class="sec" id="cai-dat"><div class="wrap">
+  <div class="center reveal"><div class="kickc">Quick commands</div><h2>Bắt đầu cấu hình</h2><p>Các lệnh tham khảo theo cấu hình prefix trong file bạn cung cấp (mặc định là <code>$</code>).</p></div>
+  <div class="commandBox reveal"><h3>Lệnh cơ bản</h3><p>Nhấn nút sao chép để lấy nhanh lệnh.</p>
+    <div class="cmd"><code>$antinuke enable</code><button data-copy="$antinuke enable">COPY</button></div>
+    <div class="cmd"><code>$antinuke save</code><button data-copy="$antinuke save">COPY</button></div>
+    <div class="cmd"><code>$antinuke restore</code><button data-copy="$antinuke restore">COPY</button></div>
+    <div class="cmd"><code>$antinuke botlock on|off</code><button data-copy="$antinuke botlock on|off">COPY</button></div>
+    <div class="cmd"><code>$antinuke strict on|off</code><button data-copy="$antinuke strict on|off">COPY</button></div>
+    <div class="cmd"><code>$whitelist add @user</code><button data-copy="$whitelist add @user">COPY</button></div>
+  </div>
+</div></section>
+
+<section class="sec" id="hoi-dap"><div class="wrap">
+  <div class="center reveal"><div class="kickc">FAQ</div><h2>Câu hỏi thường gặp</h2><p>Một vài lưu ý trước khi bật bảo vệ cho server.</p></div>
+  <div class="faq reveal">
+    <details><summary>Bot cần quyền gì?</summary><p>Theo cấu hình gốc, bot cần quyền Administrator để thực hiện đầy đủ các tác vụ quản lý, ghi log và khôi phục. Hãy chỉ cấp quyền cho bot mà bạn tin tưởng.</p></details>
+    <details><summary>Bot có thể xử lý chủ server không?</summary><p>Không. Chủ server luôn được tin cậy và Discord không cho bot vượt quyền chủ server. Nên bật xác thực hai bước cho tài khoản quản trị.</p></details>
+    <details><summary>Bot lưu những dữ liệu nào?</summary><p>Theo nội dung cấu hình gốc: whitelist, kênh log, hình phạt, sơ đồ kênh/role và thông tin cơ bản của server khi bot được thêm vào.</p></details>
+    <details><summary>Bot có khôi phục được mọi thứ không?</summary><p>Không phải mọi dữ liệu đều có thể khôi phục. Ví dụ, tin nhắn đã bị xóa không thể được bot phục hồi. Khả năng khôi phục còn phụ thuộc dữ liệu đã lưu và quyền Discord hiện có.</p></details>
+    <details><summary>Vì sao bot không xử lý được một số role?</summary><p>Role của bot phải có thứ bậc cao hơn các role mà bot cần quản lý. Discord giới hạn bot không thể quản lý role cao hơn role cao nhất của chính bot.</p></details>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap"><div class="cta reveal"><div class="kickc">MINH QUÂN ANTINUKE</div><h2>Sẵn sàng tăng cường bảo vệ server?</h2><p>Thêm bot vào máy chủ Discord của bạn và bắt đầu thiết lập các lớp bảo vệ.</p><a class="btnPill" href="https://discord.com/oauth2/authorize?client_id=1579773070334369835&permissions=8&integration_type=0&scope=bot" target="_blank" rel="noopener">Thêm bot ngay ↗</a></div></div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><h4>Bot</h4><a href="https://discord.com/oauth2/authorize?client_id=1579773070334369835&permissions=8&integration_type=0&scope=bot" target="_blank" rel="noopener">Thêm bot vào Discord</a><a href="#tinh-nang">Tính năng bảo vệ</a></div>
+    <div><h4>Hướng dẫn</h4><a href="#cai-dat">Lệnh cơ bản</a><a href="#hoi-dap">Hỏi đáp</a></div>
+    <div><h4>Thông tin cá nhân</h4><span>Dev by: Minh Quân</span><span>Discord: 90zu</span><a href="https://www.facebook.com/share/1GpZZRKDUj/" target="_blank" rel="noopener">Facebook ↗</a><span>Không liên kết với Discord Inc.</span></div>
+  </div>
+  <div class="fb"><p>© 2026 Minh Quân. All rights reserved.</p><p>Website giới thiệu bot Discord, xây dựng cho các chủ server &amp; cộng đồng.</p></div>
+</div></footer>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const vh=()=>window.innerHeight, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* menu */
+const menu=$('#menu'),ov=$('#overlay');
+function setMenu(o){ov.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);ov.setAttribute('aria-hidden',!o);document.body.classList.toggle('lock',o)}
+menu.addEventListener('click',()=>setMenu(!ov.classList.contains('open')));
+ov.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+
+/* copy */
+$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='COPIED'}catch{b.textContent='NO ACCESS'}setTimeout(()=>b.textContent='COPY',1200)}));
+
+/* marquee: duplicate content for seamless loop */
+$$('[data-dup]').forEach(t=>{const h=t.innerHTML;t.innerHTML=h+h;t.lastElementChild&&0});
+
+/* count up */
+const co=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target,T=+el.dataset.count||0,s=performance.now();
+  const tick=n=>{const t=Math.min((n-s)/1250,1),v=Math.round(T*(1-Math.pow(1-t,3)));el.textContent=el.dataset.format==='short'?(v>=1000?'2K':String(v)):String(v);if(t<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);co.unobserve(el)}),{threshold:.55});
+$$('.count-up').forEach(el=>co.observe(el));
+
+
+
+/* reveal */
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');ro.unobserve(e.target)}}),{threshold:.1});
+$$('.reveal').forEach(el=>ro.observe(el));
+
+/* word-by-word scroll reveal */
+const wp=$('#words');
+const wt=wp.textContent.trim().split(/\s+/);
+wp.innerHTML=wt.map(w=>'<span class="w">'+w+'</span>').join(' ');
+const ws=$$('#words .w');
+
+/* pinned steps, timeline */
+const pits=$$('.pitem'),tl=$('#tl'),fill=$('#tlFill'),dot=$('#tlDot'),tlis=$$('.tli');
+function onScroll(){
+  const H=vh();
+  // words
+  const r=wp.getBoundingClientRect();
+  const p=clamp((H*.88-r.top)/(r.height+H*.3),0,1);
+  const n=Math.round(p*ws.length*1.08);
+  ws.forEach((w,i)=>w.classList.toggle('on',i<n));
+  // timeline
+  const tr=tl.getBoundingClientRect();
+  const y=clamp(H*.5-tr.top,0,tr.height);
+  fill.style.height=y+'px';dot.style.top=y+'px';
+  tlis.forEach(it=>{const b=it.getBoundingClientRect();const mid=H*.5;
+    const d=mid<b.top?b.top-mid:mid>b.bottom?mid-b.bottom:0;const k=d/(H*.5);
+    it.style.opacity=clamp(1.05-k*1.1,.18,1);it.style.filter=k>.35?'blur('+Math.min((k-.35)*7,4).toFixed(1)+'px)':'none'});
+}
+
+/* auto-cycling steps 01 -> 02 -> 03 -> loop */
+const STEP=4200;let cur=0,timer=null,seen=false;
+document.documentElement.style.setProperty('--t',STEP+'ms');
+function show(i){cur=i;pits.forEach((e,k)=>{e.classList.remove('on');if(k===i){void e.offsetWidth;e.classList.add('on')}})}
+function start(){clearInterval(timer);if(reduce)return;timer=setInterval(()=>show((cur+1)%pits.length),STEP)}
+pits.forEach((e,i)=>e.addEventListener('click',()=>{show(i);start()}));
+new IntersectionObserver(es=>{if(es[0].isIntersecting){if(!seen){seen=true;show(0)}start()}else clearInterval(timer)},{threshold:.35}).observe($('#pin'));
+let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{onScroll();tick=false})}},{passive:true});addEventListener('resize',onScroll);onScroll();
+
+/* topographic contour background */
+const cv=$('#topo'),cx=cv.getContext('2d');
+const P=new Uint8Array(512),perm=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(Math.random()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}for(let i=0;i<512;i++)P[i]=perm[i&255];
+const fade=t=>t*t*t*(t*(t*6-15)+10),lerp=(a,b,t)=>a+(b-a)*t;
+function grad(h,x,y,z){h&=15;const u=h<8?x:y,v=h<4?y:(h===12||h===14)?x:z;return((h&1)?-u:u)+((h&2)?-v:v)}
+function noise(x,y,z){const X=Math.floor(x)&255,Y=Math.floor(y)&255,Z=Math.floor(z)&255;x-=Math.floor(x);y-=Math.floor(y);z-=Math.floor(z);const u=fade(x),v=fade(y),w=fade(z);
+ const A=P[X]+Y,AA=P[A]+Z,AB=P[A+1]+Z,B=P[X+1]+Y,BA=P[B]+Z,BB=P[B+1]+Z;
+ return lerp(lerp(lerp(grad(P[AA],x,y,z),grad(P[BA],x-1,y,z),u),lerp(grad(P[AB],x,y-1,z),grad(P[BB],x-1,y-1,z),u),v),lerp(lerp(grad(P[AA+1],x,y,z-1),grad(P[BA+1],x-1,y,z-1),u),lerp(grad(P[AB+1],x,y-1,z-1),grad(P[BB+1],x-1,y-1,z-1),u),v),w)}
+let W,Hh,cols,rows,cell,field;
+function size(){const d=Math.min(devicePixelRatio||1,2),b=cv.getBoundingClientRect();W=b.width;Hh=b.height;cv.width=W*d;cv.height=Hh*d;cx.setTransform(d,0,0,d,0,0);cell=W<600?13:15;cols=Math.ceil(W/cell)+2;rows=Math.ceil(Hh/cell)+2;field=new Float32Array(cols*rows)}
+const LV=[-.3,-.2,-.1,0,.1,.2,.3];
+function draw(t){
+  cx.clearRect(0,0,W,Hh);
+  const sc=W<600?.0055:.0032,z=t*.00006;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=i*cell*sc,y=j*cell*sc;field[j*cols+i]=noise(x,y,z)*.8+noise(x*1.9+9,y*1.9+4,z*1.6)*.12}
+  cx.lineWidth=1.3;cx.lineCap='round';
+  LV.forEach((L,li)=>{
+    cx.strokeStyle='rgba(255,255,255,'+(.16+.1*(li%2))+')';cx.beginPath();
+    for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
+      const a=field[j*cols+i],b=field[j*cols+i+1],c=field[(j+1)*cols+i+1],d=field[(j+1)*cols+i];
+      const idx=(a>L?8:0)|(b>L?4:0)|(c>L?2:0)|(d>L?1:0);if(idx===0||idx===15)continue;
+      const x0=i*cell,y0=j*cell;
+      const tx=x0+cell*(L-a)/(b-a),ty=y0,rx=x0+cell,ry=y0+cell*(L-b)/(c-b),bx=x0+cell*(L-d)/(c-d),by=y0+cell,lx=x0,ly=y0+cell*(L-a)/(d-a);
+      switch(idx){case 1:case 14:cx.moveTo(lx,ly);cx.lineTo(bx,by);break;case 2:case 13:cx.moveTo(bx,by);cx.lineTo(rx,ry);break;case 3:case 12:cx.moveTo(lx,ly);cx.lineTo(rx,ry);break;case 4:case 11:cx.moveTo(tx,ty);cx.lineTo(rx,ry);break;
+        case 5:cx.moveTo(tx,ty);cx.lineTo(rx,ry);cx.moveTo(lx,ly);cx.lineTo(bx,by);break;case 6:case 9:cx.moveTo(tx,ty);cx.lineTo(bx,by);break;case 7:case 8:cx.moveTo(tx,ty);cx.lineTo(lx,ly);break;case 10:cx.moveTo(tx,ty);cx.lineTo(lx,ly);cx.moveTo(bx,by);cx.lineTo(rx,ry);break}
+    }
+    cx.stroke();
+  });
+}
+let raf,vis=true;
+let last=0;function loop(t){if(vis&&t-last>33){last=t;draw(t)}raf=requestAnimationFrame(loop)}
+size();addEventListener('resize',()=>{size();draw(performance.now())});
+new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(cv);
+if(reduce)draw(1e6);else raf=requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
