@@ -4,7 +4,11 @@ const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TO
 const KEY = 'mq:maintenance';
 
 async function redis(cmd) {
-  const r = await fetch(URL_, {
+  if (!URL_ || !TOKEN) throw new Error('Chưa cấu hình Redis REST URL/TOKEN trong Vercel Environment Variables');
+  let parsed;
+  try { parsed = new URL(URL_); } catch (_) { throw new Error('Redis REST URL không hợp lệ'); }
+  if (parsed.protocol !== 'https:') throw new Error('Redis REST URL phải dùng HTTPS');
+  const r = await fetch(parsed.toString(), {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify(cmd)
