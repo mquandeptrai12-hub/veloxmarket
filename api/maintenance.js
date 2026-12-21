@@ -14,7 +14,8 @@ async function redis(cmd) {
 }
 const h = s => crypto.createHash('sha256').update(String(s)).digest();
 const same = (a, b) => crypto.timingSafeEqual(h(a), h(b));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const ADMIN_PASSWORD = 'concac11@'; // <-- đổi mật khẩu của bạn ở đây
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -26,26 +27,21 @@ module.exports = async (req, res) => {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
     let body = req.body;
-    if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+    if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
     body = body || {};
 
-    if (!process.env.ADMIN_PASSWORD)
-      return res.status(503).json({ error: 'Chưa đặt biến ADMIN_PASSWORD trên Vercel' });
-        const ADMIN_PASSWORD = 'minhquan123@'; // mật khẩu admin, đổi ở đây
-
-    const action = body.action; // 'on' hoặc 'off'
     const password = body.password;
-
     if (!password || !same(password, ADMIN_PASSWORD)) {
       return res.status(401).json({ error: 'Sai mật khẩu' });
     }
 
-    if (action !== 'on' && action !== 'off') {
-      return res.status(400).json({ error: 'action phải là "on" hoặc "off"' });
+    if (typeof body.on !== 'boolean') {
+      const on = URL_ ? (await redis(['GET', KEY])) === '1' : false;
+      return res.status(200).json({ ok: true, on });
     }
 
-    await redis(['SET', KEY, action === 'on' ? '1' : '0']);
-    return res.status(200).json({ ok: true, on: action === 'on' });
+    await redis(['SET', KEY, body.on ? '1' : '0']);
+    return res.status(200).json({ ok: true, on: body.on });
 
   } catch (e) {
     return res.status(500).json({ error: e.message });
